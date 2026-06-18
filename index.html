@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOAN MANAGEMENT SYSTEM — Loan Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="css/custom.css">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      ◈ SCALE FINANCE PRIVITED LIMITED CREATED BY PRABHU
+      <span>· LMS</span>
+    </div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Main</div>
+    <div class="nav-item active" onclick="navigate('dashboard',this)">
+      <span class="nav-icon">◉</span> Dashboard
+    </div>
+    <div class="nav-item" onclick="navigate('applications',this)">
+      <span class="nav-icon">◧</span> Loan Applications
+      <span class="nav-badge">8</span>
+    </div>
+    <div class="nav-item" onclick="navigate('disbursements',this)">
+      <span class="nav-icon">⇄</span> Disbursements
+    </div>
+    <div class="nav-item" onclick="navigate('repayments',this)">
+      <span class="nav-icon">↺</span> Repayments
+    </div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Management</div>
+    <div class="nav-item" onclick="navigate('customers',this)">
+      <span class="nav-icon">◎</span> Customers
+    </div>
+    <div class="nav-item" onclick="navigate('products',this)">
+      <span class="nav-icon">◈</span> Loan Products
+    </div>
+    <div class="nav-item" onclick="navigate('reports',this)">
+      <span class="nav-icon">▦</span> Reports
+    </div>
+    <div class="nav-item" onclick="navigate('demand-collection',this)">
+      <span class="nav-icon">📊</span> Demand vs Collection
+    </div>
+    <div class="nav-item" onclick="navigate('import',this)">
+      <span class="nav-icon">⬆</span> Import Data
+    </div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Administration</div>
+    <div class="nav-item" onclick="navigate('admin',this)">
+      <span class="nav-icon">🔐</span> User Management
+    </div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">System</div>
+    <div class="nav-item" onclick="navigate('settings',this)">
+      <span class="nav-icon">◌</span> Settings
+    </div>
+  </div>
+  <div class="sidebar-footer">
+    <div class="avatar">AD</div>
+    <div class="user-info">
+      <div class="user-name">Admin User</div>
+      <div class="user-role">Super Admin</div>
+    </div>
+    <span style="color:var(--muted);cursor:pointer;font-size:.9rem">⏻</span>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main" id="main-lms" style="display:none">
+  <div class="topbar">
+    <div style="display:flex;flex-direction:column">
+      <div class="page-title" id="page-title">Dashboard</div>
+      <div style="font-size:.75rem;color:var(--muted2);margin-top:.25rem" id="active-branch">Active Branch: Mumbai Central</div>
+    </div>
+    <div class="topbar-right">
+      <select id="branch-selector" onchange="switchBranch(this.value)" style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.45rem .8rem;font-size:.82rem;color:var(--text);margin-right:.5rem">
+        <!-- Options populated dynamically -->
+      </select>
+      <div class="search-box">
+        <span>🔍</span>
+        <input id="search-input" type="text" placeholder="Search loans, customers...">
+      </div>
+      <div class="icon-btn" title="Notifications">🔔</div>
+      <div class="icon-btn" title="Help">❓</div>
+      <a href="mailto:support@scalefinance.com?subject=Support Request" class="btn btn-outline btn-sm">Contact Staff</a>
+      <button class="btn btn-outline btn-sm" onclick="logoutUser()">Logout</button>
+      <button class="btn btn-green btn-sm" onclick="openModal('modal-loan')">+ New Loan</button>
+    </div>
+  </div>
+
+  <div class="page-content">
+
+    <!-- ════════════ DASHBOARD ════════════ -->
+    <div class="page active" id="page-dashboard">
+
+      <!-- KPI Row -->
+      <div class="kpi-grid">
+        <div class="kpi-card" style="--accent-glow:rgba(0,200,150,.1)">
+          <div class="kpi-icon" style="background:rgba(0,200,150,.1);color:var(--green)">₹</div>
+          <div class="kpi-label">Total Disbursed</div>
+          <div class="kpi-value" id="kpi1">₹0</div>
+          <div class="kpi-change up">▲ 14.3% vs last month</div>
+        </div>
+        <div class="kpi-card" style="--accent-glow:rgba(59,130,246,.08)">
+          <div class="kpi-icon" style="background:rgba(59,130,246,.1);color:var(--blue)">◧</div>
+          <div class="kpi-label">Active Loans</div>
+          <div class="kpi-value" id="kpi2">0</div>
+          <div class="kpi-change up">▲ 6.1% vs last month</div>
+        </div>
+        <div class="kpi-card" style="--accent-glow:rgba(245,158,11,.08)">
+          <div class="kpi-icon" style="background:rgba(245,158,11,.1);color:var(--gold)">⏳</div>
+          <div class="kpi-label">Pending Approval</div>
+          <div class="kpi-value" id="kpi3">0</div>
+          <div class="kpi-change down">▼ 2 since yesterday</div>
+        </div>
+        <div class="kpi-card" style="--accent-glow:rgba(239,68,68,.08)">
+          <div class="kpi-icon" style="background:rgba(239,68,68,.1);color:var(--red)">⚠</div>
+          <div class="kpi-label">Overdue Accounts</div>
+          <div class="kpi-value" id="kpi4">0</div>
+          <div class="kpi-change down">▼ 3.2% vs last month</div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-title">Monthly Disbursements (₹ Cr) <a href="#">View All</a></div>
+          <div class="bar-chart" id="bar-chart"></div>
+          <div style="display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);margin-top:.3rem">
+            <span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span>
+            <span>May</span><span>Jun</span><span>Jul</span><span>Aug</span>
+            <span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Portfolio by Product</div>
+          <div class="donut-wrap" style="margin-top:.5rem">
+            <svg class="donut-svg" width="90" height="90" viewBox="0 0 90 90" id="donut-svg"></svg>
+            <div class="donut-legend" id="donut-legend"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent + Timeline -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Recent Applications <a href="#" onclick="navigate('applications',null)">View All</a></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Applicant</th><th>Product</th><th>Amount</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>Rajesh Kumar</td><td>Home Loan</td><td>₹45,00,000</td><td><span class="badge badge-gold">Pending</span></td></tr>
+                <tr><td>Priya Sharma</td><td>Personal Loan</td><td>₹3,50,000</td><td><span class="badge badge-green">Approved</span></td></tr>
+                <tr><td>Amit Patel</td><td>Business Loan</td><td>₹12,00,000</td><td><span class="badge badge-blue">In Review</span></td></tr>
+                <tr><td>Sunita Verma</td><td>Vehicle Loan</td><td>₹8,00,000</td><td><span class="badge badge-green">Approved</span></td></tr>
+                <tr><td>Vikram Singh</td><td>Education Loan</td><td>₹6,50,000</td><td><span class="badge badge-red">Rejected</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Recent Activity</div>
+          <div class="timeline">
+            <div class="tl-item">
+              <div class="tl-dot" style="background:rgba(0,200,150,.15);color:var(--green)">✓</div>
+              <div class="tl-content">
+                <div class="tl-title">Loan #LN-2847 Disbursed</div>
+                <div class="tl-meta">Priya Sharma · ₹3,50,000 · 2 min ago</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot" style="background:rgba(59,130,246,.15);color:var(--blue)">◧</div>
+              <div class="tl-content">
+                <div class="tl-title">New Application Received</div>
+                <div class="tl-meta">Rajesh Kumar · Home Loan · 18 min ago</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot" style="background:rgba(245,158,11,.15);color:var(--gold)">₹</div>
+              <div class="tl-content">
+                <div class="tl-title">EMI Payment Received</div>
+                <div class="tl-meta">Sunita Verma · ₹22,400 · 1 hr ago</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot" style="background:rgba(239,68,68,.15);color:var(--red)">!</div>
+              <div class="tl-content">
+                <div class="tl-title">Overdue Alert: Loan #LN-2391</div>
+                <div class="tl-meta">Mohit Jain · 5 days overdue · 3 hr ago</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot" style="background:rgba(139,92,246,.15);color:var(--purple)">◎</div>
+              <div class="tl-content">
+                <div class="tl-title">New Customer Onboarded</div>
+                <div class="tl-meta">Deepika Rao · KYC Verified · 5 hr ago</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Collection Progress -->
+      <div class="card">
+        <div class="card-title">Collection Performance — This Month</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem">
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.3rem">
+              <span style="color:var(--muted2)">Home Loans</span><span style="color:var(--green)">92%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:92%;background:var(--green)"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.3rem">
+              <span style="color:var(--muted2)">Personal Loans</span><span style="color:var(--blue)">87%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:87%;background:var(--blue)"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.3rem">
+              <span style="color:var(--muted2)">Business Loans</span><span style="color:var(--gold)">78%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:78%;background:var(--gold)"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.3rem">
+              <span style="color:var(--muted2)">Vehicle Loans</span><span style="color:var(--purple)">95%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:95%;background:var(--purple)"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ APPLICATIONS ════════════ -->
+    <div class="page" id="page-applications">
+      <div class="stat-row">
+        <div class="stat-chip"><div class="stat-chip-val">142</div><div class="stat-chip-label">Total Applications</div></div>
+        <div class="stat-chip"><div class="stat-chip-val" style="color:var(--gold)">8</div><div class="stat-chip-label">Awaiting Approval</div></div>
+        <div class="stat-chip"><div class="stat-chip-val" style="color:var(--green)">98</div><div class="stat-chip-label">Approved</div></div>
+        <div class="stat-chip"><div class="stat-chip-val" style="color:var(--red)">12</div><div class="stat-chip-label">Rejected</div></div>
+        <div class="stat-chip"><div class="stat-chip-val" style="color:var(--blue)">24</div><div class="stat-chip-label">In Review</div></div>
+      </div>
+      <div class="filter-row">
+        <div class="filter-pill active">All</div>
+        <div class="filter-pill">Pending</div>
+        <div class="filter-pill">Approved</div>
+        <div class="filter-pill">In Review</div>
+        <div class="filter-pill">Rejected</div>
+        <div style="margin-left:auto;display:flex;gap:.5rem">
+          <select style="width:auto;padding:.3rem .7rem;font-size:.78rem"><option>All Products</option><option>Home Loan</option><option>Personal Loan</option><option>Business Loan</option><option>Vehicle Loan</option></select>
+          <button class="btn btn-green btn-sm" onclick="openModal('modal-loan')">+ New Application</button>
+        </div>
+      </div>
+      <div class="card" style="padding:0">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Loan ID</th><th>Applicant</th><th>Product</th><th>Amount</th><th>Applied On</th><th>CIBIL</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="applications-tbody">
+              <!-- Table will be populated by JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ DISBURSEMENTS ════════════ -->
+    <div class="page" id="page-disbursements">
+      <div class="stat-row">
+        <div class="stat-chip"><div class="stat-chip-val">₹4.8 Cr</div><div class="stat-chip-label">Disbursed This Month</div></div>
+        <div class="stat-chip"><div class="stat-chip-val" style="color:var(--gold)">₹1.2 Cr</div><div class="stat-chip-label">Pending Disbursement</div></div>
+        <div class="stat-chip"><div class="stat-chip-val" style="color:var(--green)">34</div><div class="stat-chip-label">Transactions</div></div>
+        <div class="stat-chip"><div class="stat-chip-val">2.1 days</div><div class="stat-chip-label">Avg. Processing Time</div></div>
+      </div>
+      <div class="grid-2" style="margin-bottom:1.25rem">
+        <div class="card" style="padding:1rem 1.4rem">
+          <div style="font-size:.75rem;color:var(--muted2);margin-bottom:.3rem">NEFT / RTGS Queue</div>
+          <div style="font-family:var(--serif);font-size:1.5rem">12 Pending Transfers</div>
+          <div style="font-size:.78rem;color:var(--muted);margin-top:.2rem">Next batch: Today 4:00 PM</div>
+        </div>
+        <div class="card" style="padding:1rem 1.4rem">
+          <div style="font-size:.75rem;color:var(--muted2);margin-bottom:.3rem">UPI / IMPS Instant</div>
+          <div style="font-family:var(--serif);font-size:1.5rem">3 Awaiting Approval</div>
+          <div style="font-size:.78rem;color:var(--muted);margin-top:.2rem">Process within 30 min</div>
+        </div>
+      </div>
+      <div class="card" style="padding:0">
+        <div style="padding:1rem 1.4rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:.8rem;font-weight:600;letter-spacing:.05em;color:var(--muted2);text-transform:uppercase">Disbursement Register</span>
+          <button class="btn btn-green btn-sm" onclick="openDisburse()">+ Process Disbursement</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Ref No.</th><th>Borrower</th><th>Loan ID</th><th>Amount</th><th>Mode</th><th>Bank</th><th>Date</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td style="font-family:var(--mono);font-size:.78rem">DSB-8812</td><td>Priya Sharma</td><td>#LN-2847</td><td>₹3,50,000</td><td><span class="badge badge-blue">NEFT</span></td><td>HDFC Bank</td><td>20 Apr 2026</td><td><span class="badge badge-green">Completed</span></td></tr>
+              <tr><td style="font-family:var(--mono);font-size:.78rem">DSB-8811</td><td>Sunita Verma</td><td>#LN-2844</td><td>₹8,00,000</td><td><span class="badge badge-purple">RTGS</span></td><td>SBI</td><td>19 Apr 2026</td><td><span class="badge badge-green">Completed</span></td></tr>
+              <tr><td style="font-family:var(--mono);font-size:.78rem">DSB-8810</td><td>Deepika Rao</td><td>#LN-2842</td><td>₹32,00,000</td><td><span class="badge badge-purple">RTGS</span></td><td>ICICI Bank</td><td>19 Apr 2026</td><td><span class="badge badge-gold">Processing</span></td></tr>
+              <tr><td style="font-family:var(--mono);font-size:.78rem">DSB-8809</td><td>Anita Desai</td><td>#LN-2840</td><td>₹25,00,000</td><td><span class="badge badge-blue">NEFT</span></td><td>Axis Bank</td><td>18 Apr 2026</td><td><span class="badge badge-green">Completed</span></td></tr>
+              <tr><td style="font-family:var(--mono);font-size:.78rem">DSB-8808</td><td>Ravi Menon</td><td>#LN-2838</td><td>₹5,75,000</td><td><span class="badge badge-green">UPI</span></td><td>Kotak Bank</td><td>18 Apr 2026</td><td><span class="badge badge-green">Completed</span></td></tr>
+              <tr><td style="font-family:var(--mono);font-size:.78rem">DSB-8807</td><td>Neha Gupta</td><td>#LN-2836</td><td>₹15,00,000</td><td><span class="badge badge-purple">RTGS</span></td><td>PNB</td><td>17 Apr 2026</td><td><span class="badge badge-red">Failed</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ REPAYMENTS ════════════ -->
+    <div class="page" id="page-repayments">
+      <div class="stat-row">
+        <div class="stat-chip"><div class="stat-chip-val">₹2.3 Cr</div><div class="stat-chip-label">Collected This Month</div></div>
+        <div class="stat-chip"><div class="stat-chip-val" style="color:var(--red)">₹34.2 L</div><div class="stat-chip-label">Overdue Outstanding</div></div>
+        <div class="stat-chip"><div class="stat-chip-val" style="color:var(--green)">89%</div><div class="stat-chip-label">Collection Efficiency</div></div>
+        <div class="stat-chip"><div class="stat-chip-val">247</div><div class="stat-chip-label">EMIs Due This Week</div></div>
+      </div>
+      <div class="tabs">
+        <div class="tab active" onclick="showRepaymentTab('schedule', this)">EMI Schedule</div>
+        <div class="tab" onclick="showRepaymentTab('overdue', this)">Overdue</div>
+        <div class="tab" onclick="showRepaymentTab('prepayments', this)">Prepayments</div>
+        <div class="tab" onclick="showRepaymentTab('foreclosures', this)">Foreclosures</div>
+      </div>
+      <div class="filter-row" style="margin-bottom:1.5rem;gap:.75rem">
+        <button class="btn btn-green btn-sm" id="schedule-switch" onclick="showRepaymentSubSection('schedule')">Customer Repayment Schedule</button>
+        <button class="btn btn-outline btn-sm" id="details-switch" onclick="showRepaymentSubSection('details')">Repayment Details</button>
+        <button class="btn btn-outline btn-sm" id="collection-switch" onclick="showRepaymentSubSection('collection')">Collection Update</button>
+        <button class="btn btn-outline btn-sm" onclick="openUPINACHRecon()">UPI / NACH Recon</button>
+        <button class="btn btn-blue btn-sm" onclick="generateUPITakenBar()">Generate UPI Taken Bar</button>
+        <button class="btn btn-outline btn-sm" onclick="downloadReport('repayment')">Download Repayment</button>
+        <button class="btn btn-red btn-sm" onclick="openLoanCollectionManager()">Manage Loan Collections</button>
+      </div>
+      <div class="card" style="padding:0">
+        <div id="repayment-schedule" class="repayment-subsection active">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Loan ID</th><th>Borrower</th><th>EMI Amount</th><th>Due Date</th><th>Outstanding</th><th>Overdue Days</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>
+                <tr><td style="font-family:var(--mono);font-size:.78rem"><a href="#" onclick="viewLoanDetails('#LN-2801')">#LN-2801</a></td><td>Mohit Jain</td><td>₹22,400</td><td>15 Apr 2026</td><td>₹22,400</td><td><span style="color:var(--red)">5</span></td><td><span class="badge badge-red">Overdue</span></td><td><button class="btn btn-outline btn-sm">Collect</button></td></tr>
+                <tr><td style="font-family:var(--mono);font-size:.78rem"><a href="#" onclick="viewLoanDetails('#LN-2790')">#LN-2790</a></td><td>Kiran Bhat</td><td>₹18,600</td><td>18 Apr 2026</td><td>₹18,600</td><td><span style="color:var(--gold)">2</span></td><td><span class="badge badge-gold">Pending</span></td><td><button class="btn btn-outline btn-sm">Collect</button></td></tr>
+                <tr><td style="font-family:var(--mono);font-size:.78rem"><a href="#" onclick="viewLoanDetails('#LN-2785')">#LN-2785</a></td><td>Anup Mehta</td><td>₹35,200</td><td>20 Apr 2026</td><td>₹0</td><td>—</td><td><span class="badge badge-green">Paid</span></td><td><button class="btn btn-outline btn-sm">View</button></td></tr>
+                <tr><td style="font-family:var(--mono);font-size:.78rem"><a href="#" onclick="viewLoanDetails('#LN-2772')">#LN-2772</a></td><td>Shalini Nair</td><td>₹12,800</td><td>20 Apr 2026</td><td>₹12,800</td><td>—</td><td><span class="badge badge-gold">Pending</span></td><td><button class="btn btn-outline btn-sm">Collect</button></td></tr>
+                <tr><td style="font-family:var(--mono);font-size:.78rem"><a href="#" onclick="viewLoanDetails('#LN-2768')">#LN-2768</a></td><td>Ramesh Iyer</td><td>₹28,500</td><td>21 Apr 2026</td><td>₹28,500</td><td>—</td><td><span class="badge badge-blue">Upcoming</span></td><td><button class="btn btn-outline btn-sm">Remind</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="repayment-overdue" class="repayment-subsection" style="display:none;padding:1.25rem">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Loan ID</th><th>Borrower</th><th>Due Date</th><th>Outstanding</th><th>Days Overdue</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>
+                <tr><td style="font-family:var(--mono);font-size:.78rem"><a href="#" onclick="viewLoanDetails('#LN-2801')">#LN-2801</a></td><td>Mohit Jain</td><td>15 Apr 2026</td><td>₹22,400</td><td><span style="color:var(--red)">5</span></td><td><span class="badge badge-red">Overdue</span></td><td><button class="btn btn-outline btn-sm">Collect</button></td></tr>
+                <tr><td style="font-family:var(--mono);font-size:.78rem"><a href="#" onclick="viewLoanDetails('#LN-2840')">#LN-2840</a></td><td>Anita Desai</td><td>10 Apr 2026</td><td>₹18,200</td><td><span style="color:var(--red)">12</span></td><td><span class="badge badge-red">Overdue</span></td><td><button class="btn btn-outline btn-sm">Escalate</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div id="repayment-prepayments" class="repayment-subsection" style="display:none;padding:1.25rem">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Loan ID</th><th>Borrower</th><th>Amount</th><th>Requested On</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td style="font-family:var(--mono);font-size:.78rem">#LN-2772</td><td>Shalini Nair</td><td>₹12,800</td><td>18 Apr 2026</td><td><span class="badge badge-gold">Pending</span></td></tr>
+                <tr><td style="font-family:var(--mono);font-size:.78rem">#LN-2768</td><td>Ramesh Iyer</td><td>₹28,500</td><td>17 Apr 2026</td><td><span class="badge badge-green">Approved</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div id="repayment-foreclosures" class="repayment-subsection" style="display:none;padding:1.25rem">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Loan ID</th><th>Borrower</th><th>Foreclosure Amount</th><th>Outstanding</th><th>Days Past Due</th><th>Loan Type</th><th>Action</th></tr></thead>
+              <tbody>
+                <tr><td style="font-family:var(--mono);font-size:.78rem">#LN-2795</td><td>Neha Gupta</td><td>₹1,22,500</td><td>₹1,20,000</td><td><span style="color:var(--red)">45</span></td><td>Personal Loan</td><td><button class="btn btn-red btn-sm" onclick="startForeclosure('#LN-2795', '₹1,22,500')">Start</button></td></tr>
+                <tr><td style="font-family:var(--mono);font-size:.78rem">#LN-2780</td><td>Rajesh Singh</td><td>₹2,18,750</td><td>₹2,15,000</td><td><span style="color:var(--red)">60</span></td><td>Home Loan</td><td><button class="btn btn-red btn-sm" onclick="startForeclosure('#LN-2780', '₹2,18,750')">Start</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="repayment-details" class="repayment-subsection" style="display:none;padding:1.25rem">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem">
+            <div style="background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:1rem">
+              <div style="font-size:.85rem;color:var(--muted2);margin-bottom:.5rem">Selected Loan</div>
+              <div style="font-size:1rem;font-weight:600">#LN-2801</div>
+              <div style="margin-top:.75rem;color:var(--muted2)">Mohit Jain · Personal Loan</div>
+            </div>
+            <div style="background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:1rem">
+              <div style="font-size:.85rem;color:var(--muted2);margin-bottom:.5rem">Next Payment</div>
+              <div style="font-size:1rem;font-weight:600">₹22,400</div>
+              <div style="margin-top:.75rem;color:var(--muted2)">Due 15 Apr 2026</div>
+            </div>
+          </div>
+          <div style="display:grid;gap:1rem">
+            <div style="background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:1rem">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem">
+                <div><div style="font-size:.85rem;color:var(--muted2)">Outstanding Balance</div><div style="font-size:1.2rem;font-weight:600">₹22,400</div></div>
+                <div><span class="badge badge-red">Overdue</span></div>
+              </div>
+              <div style="font-size:.85rem;color:var(--muted2)">Last Payment Mode</div>
+              <div style="font-size:1rem;font-weight:600">NACH</div>
+            </div>
+            <div style="background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:1rem">
+              <div style="font-size:.85rem;color:var(--muted2);margin-bottom:.75rem">Repayment History</div>
+              <div style="display:flex;justify-content:space-between;font-size:.85rem;color:var(--text);margin-bottom:.35rem"><span>15 Mar</span><span>₹22,400</span><span>Paid</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:.85rem;color:var(--text);margin-bottom:.35rem"><span>15 Feb</span><span>₹22,400</span><span>Paid</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:.85rem;color:var(--text)"><span>15 Jan</span><span>₹22,400</span><span>Paid</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="repayment-collection" class="repayment-subsection" style="display:none;padding:1.25rem">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem">
+            <div style="background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:1rem">
+              <div style="font-size:.85rem;color:var(--muted2);margin-bottom:.5rem">Collection Status</div>
+              <div style="font-size:1.2rem;font-weight:600">UPI / NACH Ready</div>
+              <div style="margin-top:.75rem;color:var(--muted2)">Reconciliation can be run for today’s payments.</div>
+            </div>
+            <div style="background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:1rem">
+              <div style="font-size:.85rem;color:var(--muted2);margin-bottom:.5rem">Loan Collection</div>
+              <div style="font-size:1.2rem;font-weight:600">Manage all loan collection</div>
+              <button class="btn btn-green btn-sm" onclick="openLoanCollectionManager()" style="margin-top:.75rem">Open Collection Manager</button>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group"><label>Loan ID</label><input id="collection-loan-id" placeholder="#LN-2801"></div>
+            <div class="form-group"><label>Collected Amount (₹)</label><input id="collection-amount" type="number" placeholder="22000"></div>
+            <div class="form-group"><label>Payment Mode</label><select id="collection-mode"><option>UPI</option><option>NACH</option><option>NEFT</option><option>RTGS</option><option>Cash</option></select></div>
+            <div class="form-group"><label>Reconciliation Type</label><select id="collection-recon"><option>UPI Reconciliation</option><option>NACH Reconciliation</option></select></div>
+            <div class="form-group full"><label>Comments</label><textarea id="collection-comments" rows="3" placeholder="Enter notes or collector remarks"></textarea></div>
+          </div>
+          <div style="display:flex;gap:.75rem;justify-content:flex-end;margin-top:1rem">
+            <button class="btn btn-outline btn-sm" onclick="clearCollectionForm()">Clear</button>
+            <button class="btn btn-green btn-sm" onclick="saveCollectionUpdate()">Update Collection</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ CUSTOMERS ════════════ -->
+    <div class="page" id="page-customers">
+      <div class="filter-row">
+        <div class="filter-pill active">All Customers</div>
+        <div class="filter-pill">KYC Pending</div>
+        <div class="filter-pill">Active Borrowers</div>
+        <div class="filter-pill">Closed Accounts</div>
+        <div style="margin-left:auto;display:flex;gap:.5rem">
+          <input type="file" id="excel-file" accept=".xlsx,.xls,.csv" style="display:none">
+          <button class="btn btn-outline btn-sm" onclick="document.getElementById('excel-file').click()">📊 Import Excel</button>
+          <span id="import-status" style="font-size:.8rem;color:var(--muted);align-self:center"></span>
+          <button class="btn btn-green btn-sm" onclick="openModal('modal-customer')">+ Add Customer</button>
+        </div>
+      </div>
+      <div class="card" style="padding:0">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Customer</th><th>Customer ID</th><th>Contact</th><th>KYC</th><th>Active Loans</th><th>Total Exposure</th><th>CIBIL</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><div style="display:flex;align-items:center"><div class="cust-avatar" style="background:linear-gradient(135deg,#00C896,#3B82F6)">RK</div>Rajesh Kumar</div></td>
+                <td style="font-family:var(--mono);font-size:.78rem;color:var(--muted2)">CUS-10042</td>
+                <td style="color:var(--muted2)">+91 98765 43210</td>
+                <td><span class="badge badge-green">Verified</span></td>
+                <td>2</td><td>₹48,50,000</td>
+                <td><span style="color:var(--red)">642</span></td>
+                <td><button class="btn btn-outline btn-sm" onclick="viewCustomer('CUS-10042')">View</button></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex;align-items:center"><div class="cust-avatar" style="background:linear-gradient(135deg,#F59E0B,#EF4444)">PS</div>Priya Sharma</div></td>
+                <td style="font-family:var(--mono);font-size:.78rem;color:var(--muted2)">CUS-10041</td>
+                <td style="color:var(--muted2)">+91 87654 32109</td>
+                <td><span class="badge badge-green">Verified</span></td>
+                <td>1</td><td>₹3,50,000</td>
+                <td><span style="color:var(--green)">768</span></td>
+                <td><button class="btn btn-outline btn-sm" onclick="viewCustomer('CUS-10041')">View</button></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex;align-items:center"><div class="cust-avatar" style="background:linear-gradient(135deg,#8B5CF6,#EC4899)">AP</div>Amit Patel</div></td>
+                <td style="font-family:var(--mono);font-size:.78rem;color:var(--muted2)">CUS-10040</td>
+                <td style="color:var(--muted2)">+91 76543 21098</td>
+                <td><span class="badge badge-gold">Pending</span></td>
+                <td>1</td><td>₹12,00,000</td>
+                <td><span style="color:var(--gold)">710</span></td>
+                <td><button class="btn btn-outline btn-sm" onclick="viewCustomer('CUS-10040')">View</button></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex;align-items:center"><div class="cust-avatar" style="background:linear-gradient(135deg,#00C896,#8B5CF6)">SV</div>Sunita Verma</div></td>
+                <td style="font-family:var(--mono);font-size:.78rem;color:var(--muted2)">CUS-10039</td>
+                <td style="color:var(--muted2)">+91 65432 10987</td>
+                <td><span class="badge badge-green">Verified</span></td>
+                <td>1</td><td>₹8,00,000</td>
+                <td><span style="color:var(--green)">755</span></td>
+                <td><button class="btn btn-outline btn-sm" onclick="viewCustomer('CUS-10039')">View</button></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex;align-items:center"><div class="cust-avatar" style="background:linear-gradient(135deg,#F59E0B,#3B82F6)">DR</div>Deepika Rao</div></td>
+                <td style="font-family:var(--mono);font-size:.78rem;color:var(--muted2)">CUS-10038</td>
+                <td style="color:var(--muted2)">+91 54321 09876</td>
+                <td><span class="badge badge-green">Verified</span></td>
+                <td>1</td><td>₹32,00,000</td>
+                <td><span style="color:var(--green)">782</span></td>
+                <td><button class="btn btn-outline btn-sm" onclick="viewCustomer('CUS-10038')">View</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ PRODUCTS ════════════ -->
+    <div class="page" id="page-products">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem">
+        <div style="font-size:.85rem;color:var(--muted2)" id="product-count">6 active loan products configured</div>
+        <button class="btn btn-green btn-sm" onclick="openModal('modal-add-product')">+ Add Product</button>
+      </div>
+      <div class="product-grid">
+
+        <div class="product-card" style="--accent:var(--green)">
+          <div class="product-name">Home Loan</div>
+          <div style="font-size:.75rem;color:var(--muted)">Long-term property financing</div>
+          <div class="product-rate">8.5% <span>p.a. onwards</span></div>
+          <div class="product-details">
+            <div class="product-detail"><span class="pk">Tenure</span><span class="pv">5 – 30 Years</span></div>
+            <div class="product-detail"><span class="pk">Min Amount</span><span class="pv">₹10,00,000</span></div>
+            <div class="product-detail"><span class="pk">Max Amount</span><span class="pv">₹5,00,00,000</span></div>
+            <div class="product-detail"><span class="pk">Processing Fee</span><span class="pv">0.5% of loan</span></div>
+            <div class="product-detail"><span class="pk">Min CIBIL</span><span class="pv">700</span></div>
+          </div>
+          <div style="display:flex;gap:.5rem;margin-top:.8rem">
+            <span class="badge badge-green">Active</span>
+            <span class="badge badge-blue">Secured</span>
+          </div>
+        </div>
+
+        <div class="product-card" style="--accent:var(--blue)">
+          <div class="product-name">Personal Loan</div>
+          <div style="font-size:.75rem;color:var(--muted)">Unsecured instant credit</div>
+          <div class="product-rate" style="color:var(--blue)">11.5% <span>p.a. onwards</span></div>
+          <div class="product-details">
+            <div class="product-detail"><span class="pk">Tenure</span><span class="pv">1 – 5 Years</span></div>
+            <div class="product-detail"><span class="pk">Min Amount</span><span class="pv">₹50,000</span></div>
+            <div class="product-detail"><span class="pk">Max Amount</span><span class="pv">₹25,00,000</span></div>
+            <div class="product-detail"><span class="pk">Processing Fee</span><span class="pv">1% – 2%</span></div>
+            <div class="product-detail"><span class="pk">Min CIBIL</span><span class="pv">680</span></div>
+          </div>
+          <div style="display:flex;gap:.5rem;margin-top:.8rem">
+            <span class="badge badge-green">Active</span>
+            <span class="badge badge-red">Unsecured</span>
+          </div>
+        </div>
+
+        <div class="product-card" style="--accent:var(--gold)">
+          <div class="product-name">Business Loan</div>
+          <div style="font-size:.75rem;color:var(--muted)">SME & enterprise financing</div>
+          <div class="product-rate" style="color:var(--gold)">13.0% <span>p.a. onwards</span></div>
+          <div class="product-details">
+            <div class="product-detail"><span class="pk">Tenure</span><span class="pv">1 – 7 Years</span></div>
+            <div class="product-detail"><span class="pk">Min Amount</span><span class="pv">₹2,00,000</span></div>
+            <div class="product-detail"><span class="pk">Max Amount</span><span class="pv">₹2,00,00,000</span></div>
+            <div class="product-detail"><span class="pk">Processing Fee</span><span class="pv">1.5%</span></div>
+            <div class="product-detail"><span class="pk">Min CIBIL</span><span class="pv">700</span></div>
+          </div>
+          <div style="display:flex;gap:.5rem;margin-top:.8rem">
+            <span class="badge badge-green">Active</span>
+            <span class="badge badge-gold">Secured/Unsecured</span>
+          </div>
+        </div>
+
+        <div class="product-card" style="--accent:var(--purple)">
+          <div class="product-name">Vehicle Loan</div>
+          <div style="font-size:.75rem;color:var(--muted)">Two/four-wheeler financing</div>
+          <div class="product-rate" style="color:var(--purple)">9.25% <span>p.a. onwards</span></div>
+          <div class="product-details">
+            <div class="product-detail"><span class="pk">Tenure</span><span class="pv">1 – 7 Years</span></div>
+            <div class="product-detail"><span class="pk">Min Amount</span><span class="pv">₹1,00,000</span></div>
+            <div class="product-detail"><span class="pk">Max Amount</span><span class="pv">₹50,00,000</span></div>
+            <div class="product-detail"><span class="pk">Processing Fee</span><span class="pv">0.75%</span></div>
+            <div class="product-detail"><span class="pk">Min CIBIL</span><span class="pv">680</span></div>
+          </div>
+          <div style="display:flex;gap:.5rem;margin-top:.8rem">
+            <span class="badge badge-green">Active</span>
+            <span class="badge badge-blue">Secured</span>
+          </div>
+        </div>
+
+        <div class="product-card" style="--accent:#10B981">
+          <div class="product-name">Education Loan</div>
+          <div style="font-size:.75rem;color:var(--muted)">Study now, pay later</div>
+          <div class="product-rate" style="color:#10B981">10.0% <span>p.a. onwards</span></div>
+          <div class="product-details">
+            <div class="product-detail"><span class="pk">Tenure</span><span class="pv">5 – 15 Years</span></div>
+            <div class="product-detail"><span class="pk">Min Amount</span><span class="pv">₹50,000</span></div>
+            <div class="product-detail"><span class="pk">Max Amount</span><span class="pv">₹75,00,000</span></div>
+            <div class="product-detail"><span class="pk">Processing Fee</span><span class="pv">Nil</span></div>
+            <div class="product-detail"><span class="pk">Min CIBIL</span><span class="pv">650</span></div>
+          </div>
+          <div style="display:flex;gap:.5rem;margin-top:.8rem">
+            <span class="badge badge-green">Active</span>
+            <span class="badge badge-red">Unsecured</span>
+          </div>
+        </div>
+
+        <div class="product-card" style="--accent:var(--red);opacity:.7">
+          <div class="product-name">Gold Loan</div>
+          <div style="font-size:.75rem;color:var(--muted)">Against gold jewellery/coins</div>
+          <div class="product-rate" style="color:var(--gold)">7.5% <span>p.a. onwards</span></div>
+          <div class="product-details">
+            <div class="product-detail"><span class="pk">Tenure</span><span class="pv">3 – 24 Months</span></div>
+            <div class="product-detail"><span class="pk">Min Amount</span><span class="pv">₹10,000</span></div>
+            <div class="product-detail"><span class="pk">Max Amount</span><span class="pv">₹20,00,000</span></div>
+            <div class="product-detail"><span class="pk">Processing Fee</span><span class="pv">Nil</span></div>
+            <div class="product-detail"><span class="pk">Min CIBIL</span><span class="pv">No Requirement</span></div>
+          </div>
+          <div style="display:flex;gap:.5rem;margin-top:.8rem">
+            <span class="badge badge-red">Inactive</span>
+            <span class="badge badge-blue">Secured</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ════════════ REPORTS ════════════ -->
+    <div class="page" id="page-reports">
+      <div class="grid-2" style="margin-bottom:1.25rem">
+        <div class="card">
+          <div class="card-title">Portfolio Summary</div>
+          <div style="display:flex;flex-direction:column;gap:.8rem">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:.25rem"><span style="color:var(--muted2)">Home Loans</span><span>₹12.4 Cr</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:62%;background:var(--green)"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:.25rem"><span style="color:var(--muted2)">Business Loans</span><span>₹4.8 Cr</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:24%;background:var(--gold)"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:.25rem"><span style="color:var(--muted2)">Personal Loans</span><span>₹1.9 Cr</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:10%;background:var(--blue)"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:.25rem"><span style="color:var(--muted2)">Others</span><span>₹0.8 Cr</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:4%;background:var(--purple)"></div></div>
+            </div>
+          </div>
+          <div style="margin-top:1.2rem;padding-top:1rem;border-top:1px solid var(--border);display:flex;justify-content:space-between">
+            <span style="font-size:.8rem;color:var(--muted2)">Total AUM</span>
+            <span style="font-family:var(--serif);font-size:1.1rem;color:var(--green)">₹19.9 Crore</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Key Metrics</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+            <div style="background:var(--card2);border-radius:8px;padding:.9rem;text-align:center">
+              <div style="font-family:var(--serif);font-size:1.5rem;color:var(--green)">2.4%</div>
+              <div style="font-size:.72rem;color:var(--muted);margin-top:.2rem">NPA Ratio</div>
+            </div>
+            <div style="background:var(--card2);border-radius:8px;padding:.9rem;text-align:center">
+              <div style="font-family:var(--serif);font-size:1.5rem;color:var(--blue)">89%</div>
+              <div style="font-size:.72rem;color:var(--muted);margin-top:.2rem">Collection %</div>
+            </div>
+            <div style="background:var(--card2);border-radius:8px;padding:.9rem;text-align:center">
+              <div style="font-family:var(--serif);font-size:1.5rem;color:var(--gold)">3.8%</div>
+              <div style="font-size:.72rem;color:var(--muted);margin-top:.2rem">Net Spread</div>
+            </div>
+            <div style="background:var(--card2);border-radius:8px;padding:.9rem;text-align:center">
+              <div style="font-family:var(--serif);font-size:1.5rem;color:var(--purple)">142</div>
+              <div style="font-size:.72rem;color:var(--muted);margin-top:.2rem">Active Loans</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="padding:1.4rem">
+        <div class="card-title">Download Reports</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem">
+          <div style="background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:1rem;cursor:pointer;transition:border-color .15s" onmouseover="this.style.borderColor='rgba(0,200,150,.3)'" onmouseout="this.style.borderColor='var(--border)'" onclick="downloadReport('disbursement')">
+            <div style="font-size:1.1rem;margin-bottom:.4rem">📊</div>
+            <div style="font-size:.83rem;font-weight:500">Disbursement Report</div>
+            <div style="font-size:.72rem;color:var(--muted);margin-top:.2rem">Daily / Monthly / YTD</div>
+          </div>
+          <div style="background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:1rem;cursor:pointer;transition:border-color .15s" onmouseover="this.style.borderColor='rgba(0,200,150,.3)'" onmouseout="this.style.borderColor='var(--border)'" onclick="downloadReport('collection')">
+            <div style="font-size:1.1rem;margin-bottom:.4rem">💰</div>
+            <div style="font-size:.83rem;font-weight:500">Collection Report</div>
+            <div style="font-size:.72rem;color:var(--muted);margin-top:.2rem">EMI-wise breakdown</div>
+          </div>
+          <div style="background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:1rem;cursor:pointer;transition:border-color .15s" onmouseover="this.style.borderColor='rgba(0,200,150,.3)'" onmouseout="this.style.borderColor='var(--border)'" onclick="downloadReport('npa')">
+            <div style="font-size:1.1rem;margin-bottom:.4rem">⚠️</div>
+            <div style="font-size:.83rem;font-weight:500">NPA Report</div>
+            <div style="font-size:.72rem;color:var(--muted);margin-top:.2rem">Overdue & NPA accounts</div>
+          </div>
+          <div style="background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:1rem;cursor:pointer;transition:border-color .15s" onmouseover="this.style.borderColor='rgba(0,200,150,.3)'" onmouseout="this.style.borderColor='var(--border)'" onclick="downloadReport('portfolio')">
+            <div style="font-size:1.1rem;margin-bottom:.4rem">📋</div>
+            <div style="font-size:.83rem;font-weight:500">Portfolio Statement</div>
+            <div style="font-size:.72rem;color:var(--muted);margin-top:.2rem">Full AUM breakdown</div>
+          </div>
+          <div style="background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:1rem;cursor:pointer;transition:border-color .15s" onmouseover="this.style.borderColor='rgba(0,200,150,.3)'" onmouseout="this.style.borderColor='var(--border)'" onclick="downloadReport('rbi')">
+            <div style="font-size:1.1rem;margin-bottom:.4rem">🏦</div>
+            <div style="font-size:.83rem;font-weight:500">RBI Regulatory Report</div>
+            <div style="font-size:.72rem;color:var(--muted);margin-top:.2rem">Compliance submissions</div>
+          </div>
+          <div style="background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:1rem;cursor:pointer;transition:border-color .15s" onmouseover="this.style.borderColor='rgba(0,200,150,.3)'" onmouseout="this.style.borderColor='var(--border)'" onclick="downloadReport('customer')">
+            <div style="font-size:1.1rem;margin-bottom:.4rem">👥</div>
+            <div style="font-size:.83rem;font-weight:500">Customer Statement</div>
+            <div style="font-size:.72rem;color:var(--muted);margin-top:.2rem">Individual account history</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ DEMAND VS COLLECTION ════════════ -->
+    <div class="page" id="page-demand-collection">
+      <div class="stat-row">
+        <div class="stat-chip"><div class="stat-chip-val">₹4.2 Cr</div><div class="stat-chip-label">Total Demand</div></div>
+        <div class="stat-chip"><div class="stat-chip-val" style="color:var(--green)">₹3.8 Cr</div><div class="stat-chip-label">Total Collection</div></div>
+        <div class="stat-chip"><div class="stat-chip-val" style="color:var(--gold)">₹0.4 Cr</div><div class="stat-chip-label">Outstanding</div></div>
+        <div class="stat-chip"><div class="stat-chip-val" style="color:var(--green)">90.5%</div><div class="stat-chip-label">Collection Rate</div></div>
+      </div>
+      
+      <div class="filter-row">
+        <div class="filter-pill active">This Month</div>
+        <div class="filter-pill">Last Month</div>
+        <div class="filter-pill">Last 3 Months</div>
+        <div class="filter-pill">This Year</div>
+        <div style="margin-left:auto">
+          <select style="width:auto;padding:.3rem .7rem;font-size:.78rem">
+            <option>All Products</option>
+            <option>Home Loan</option>
+            <option>Personal Loan</option>
+            <option>Business Loan</option>
+            <option>Vehicle Loan</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:1.25rem">
+        <div class="card">
+          <div class="card-title">Collection Performance</div>
+          <div style="display:flex;flex-direction:column;gap:.8rem;margin-top:1rem">
+            <div style="display:flex;justify-content:space-between;font-size:.85rem">
+              <span>Home Loans</span>
+              <span style="color:var(--green)">95.2%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width:95.2%;background:var(--green)"></div>
+            </div>
+            
+            <div style="display:flex;justify-content:space-between;font-size:.85rem">
+              <span>Personal Loans</span>
+              <span style="color:var(--green)">88.7%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width:88.7%;background:var(--green)"></div>
+            </div>
+            
+            <div style="display:flex;justify-content:space-between;font-size:.85rem">
+              <span>Business Loans</span>
+              <span style="color:var(--gold)">76.3%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width:76.3%;background:var(--gold)"></div>
+            </div>
+            
+            <div style="display:flex;justify-content:space-between;font-size:.85rem">
+              <span>Vehicle Loans</span>
+              <span style="color:var(--green)">92.1%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width:92.1%;background:var(--green)"></div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="card">
+          <div class="card-title">Monthly Trend</div>
+          <div style="margin-top:1rem">
+            <canvas id="demand-collection-chart" width="300" height="200"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:0">
+        <div style="padding:1rem 1.4rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:.8rem;font-weight:600;letter-spacing:.05em;color:var(--muted2);text-transform:uppercase">Demand vs Collection Details</span>
+          <div style="display:flex;gap:.5rem">
+            <button class="btn btn-outline btn-sm" onclick="exportDemandCollectionCSV()">Export CSV</button>
+            <button class="btn btn-green btn-sm" onclick="generateDemandCollectionReport()">Generate Report</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Loan ID</th><th>Borrower</th><th>Product</th><th>Demand Amount</th><th>Collected Amount</th><th>Outstanding</th><th>Collection %</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td style="font-family:var(--mono);font-size:.78rem">#LN-2801</td><td>Mohit Jain</td><td>Personal Loan</td><td>₹16,500</td><td>₹16,500</td><td>₹0</td><td style="color:var(--green)">100%</td><td><span class="badge badge-green">Paid</span></td></tr>
+              <tr><td style="font-family:var(--mono);font-size:.78rem">#LN-2790</td><td>Kiran Bhat</td><td>Home Loan</td><td>₹18,600</td><td>₹18,600</td><td>₹0</td><td style="color:var(--green)">100%</td><td><span class="badge badge-green">Paid</span></td></tr>
+              <tr><td style="font-family:var(--mono);font-size:.78rem">#LN-2785</td><td>Anup Mehta</td><td>Business Loan</td><td>₹35,200</td><td>₹26,640</td><td>₹8,560</td><td style="color:var(--gold)">75.6%</td><td><span class="badge badge-gold">Partial</span></td></tr>
+              <tr><td style="font-family:var(--mono);font-size:.78rem">#LN-2772</td><td>Shalini Nair</td><td>Vehicle Loan</td><td>₹14,200</td><td>₹14,200</td><td>₹0</td><td style="color:var(--green)">100%</td><td><span class="badge badge-green">Paid</span></td></tr>
+              <tr><td style="font-family:var(--mono);font-size:.78rem">#LN-2768</td><td>Ramesh Iyer</td><td>Education Loan</td><td>₹28,500</td><td>₹22,800</td><td>₹5,700</td><td style="color:var(--gold)">80.0%</td><td><span class="badge badge-gold">Partial</span></td></tr>
+              <tr><td style="font-family:var(--mono);font-size:.78rem">#LN-2765</td><td>Priya Singh</td><td>Home Loan</td><td>₹24,500</td><td>₹0</td><td>₹24,500</td><td style="color:var(--red)">0%</td><td><span class="badge badge-red">Overdue</span></td></tr>
+              <tr><td style="font-family:var(--mono);font-size:.78rem">#LN-2762</td><td>Vikram Rao</td><td>Personal Loan</td><td>₹8,900</td><td>₹8,900</td><td>₹0</td><td style="color:var(--green)">100%</td><td><span class="badge badge-green">Paid</span></td></tr>
+              <tr><td style="font-family:var(--mono);font-size:.78rem">#LN-2759</td><td>Anjali Gupta</td><td>Business Loan</td><td>₹42,300</td><td>₹38,070</td><td>₹4,230</td><td style="color:var(--green)">90.0%</td><td><span class="badge badge-green">Good</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card" style="margin-top:1.5rem;padding:1.25rem">
+        <div class="card-title">UPI / NACH Reconciliation & UPI Taken</div>
+        <div class="grid-2" style="margin-top:1rem;gap:1rem">
+          <div style="background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:1rem">
+            <div style="font-size:.85rem;color:var(--muted2);margin-bottom:.75rem">Last Reconciliation</div>
+            <div style="font-size:1.4rem;font-weight:600;color:var(--green)">₹1.8 Cr</div>
+            <div style="color:var(--muted2);margin-top:.5rem">UPI successful payments matched with bank statement.</div>
+            <button class="btn btn-green btn-sm" onclick="openUPINACHRecon()" style="margin-top:1rem">Run Reconciliation</button>
+          </div>
+          <div style="background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:1rem">
+            <div style="font-size:.85rem;color:var(--muted2);margin-bottom:.75rem">UPI Taken Bar</div>
+            <div class="progress-bar"><div class="progress-fill" id="upi-taken-fill" style="width:72%;background:var(--blue)"></div></div>
+            <div style="display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted2);margin-top:.5rem"><span>UPI Settled</span><span id="upi-taken-pct">72%</span></div>
+            <button class="btn btn-blue btn-sm" onclick="generateUPITakenBar()" style="margin-top:1rem">Generate UPI Bar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ IMPORT ════════════ -->
+    <div class="page" id="page-import">
+      <div class="card">
+        <div class="card-title">Import Data Files</div>
+        <div style="display:flex;flex-direction:column;gap:1.5rem">
+          <div style="background:rgba(0,200,150,.08);border:1px solid rgba(0,200,150,.15);border-radius:8px;padding:1rem;font-size:.8rem;color:var(--muted2)">
+            <strong style="color:var(--green)">💡 Tips:</strong> Supported formats are CSV, XLSX, XLS, XLSM, ODS, and TXT. Column headers will be automatically mapped to your data fields.
+          </div>
+          <div>
+            <label style="display:block;margin-bottom:.5rem;font-weight:500">Select Data Type</label>
+            <select id="import-type" style="width:100%;padding:.6rem;border:1px solid var(--border);border-radius:6px;background:var(--card);color:var(--text)">
+              <option value="customers">Customer Data (Name, Mobile, KYC, CIBIL)</option>
+              <option value="loans">Loan Applications (Applicant, Product, Amount, Status)</option>
+              <option value="disbursements">Disbursement Records (Borrower, Amount, Mode, Bank)</option>
+              <option value="repayments">Repayment Records (Loan ID, EMI Amount, Due Date, Status)</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;margin-bottom:.5rem;font-weight:500">Upload File(s)</label>
+            <div style="border:2px dashed var(--border);border-radius:8px;padding:2rem;text-align:center;cursor:pointer;transition:border-color .15s" onmouseover="this.style.borderColor='var(--green)'" onmouseout="this.style.borderColor='var(--border)'" onclick="document.getElementById('import-file').click()">
+              <div style="font-size:2rem;margin-bottom:.5rem">📁</div>
+              <div style="font-weight:500">Click to upload or drag files here</div>
+              <div style="font-size:.8rem;color:var(--muted);margin-top:.25rem">CSV, XLSX, XLS, XLSM, ODS, TXT</div>
+            </div>
+            <input type="file" id="import-file" accept=".csv,.xlsx,.xls,.xlsm,.ods,.txt" style="display:none" multiple>
+            <div id="file-list" style="margin-top:.75rem;font-size:.8rem;color:var(--muted2)"></div>
+          </div>
+          <div style="display:flex;gap:.75rem">
+            <button class="btn btn-green" onclick="importData()">🚀 Import Data</button>
+            <button class="btn btn-outline" onclick="clearImport()">Clear</button>
+            <button class="btn btn-outline" onclick="downloadTemplate()">📥 Download Template</button>
+          </div>
+        </div>
+      </div>
+      <div class="card" id="import-preview" style="display:none">
+        <div class="card-title">Data Preview & Mapping</div>
+        <div style="margin-bottom:1rem">
+          <div style="font-size:.8rem;color:var(--muted2);margin-bottom:.5rem">Records to be imported: <strong id="preview-count">0</strong></div>
+          <div class="progress-bar"><div id="import-progress" class="progress-fill" style="width:0%;background:var(--green);transition:width .3s"></div></div>
+        </div>
+        <div id="preview-content" style="max-height:400px;overflow-y:auto"></div>
+        <div style="margin-top:1rem;display:flex;gap:.5rem">
+          <button class="btn btn-green btn-sm" onclick="confirmImport()">✓ Confirm Import</button>
+          <button class="btn btn-outline btn-sm" onclick="cancelImport()">Cancel</button>
+        </div>
+      </div>
+      <div class="card" id="import-results" style="display:none">
+        <div class="card-title">Import Results</div>
+        <div id="results-content" style="max-height:300px;overflow-y:auto"></div>
+      </div>
+    </div>
+
+    <!-- ════════════ SETTINGS ════════════ -->
+    <div class="page" id="page-settings">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Organization Details</div>
+          <div class="form-grid">
+            <div class="form-group"><label>Organization Name</label><input value="SCALE FINANCE PRIVITED LIMITED CREATED BY PRABHU"></div>
+            <div class="form-group"><label>License Number</label><input value="NBFC-ML-2024-10042"></div>
+            <div class="form-group"><label>RBI Registration</label><input value="RBI/2024/NBFC/00421"></div>
+            <div class="form-group"><label>GSTIN</label><input value="27AABCF1234A1Z5"></div>
+            <div class="form-group full"><label>Registered Address</label><textarea rows="2">123, Finance Tower, Bandra Kurla Complex, Mumbai - 400051, Maharashtra</textarea></div>
+          </div>
+          <div style="margin-top:1rem"><button class="btn btn-green" onclick="showNotif('Settings saved!')">Save Changes</button></div>
+        </div>
+        <div class="card">
+          <div class="card-title">System Preferences</div>
+          <div style="display:flex;flex-direction:column;gap:1rem">
+            <div class="form-group"><label>Default Currency</label><select><option>INR (₹)</option><option>USD ($)</option></select></div>
+            <div class="form-group"><label>Date Format</label><select><option>DD/MM/YYYY</option><option>MM/DD/YYYY</option><option>YYYY-MM-DD</option></select></div>
+            <div class="form-group"><label>Financial Year Start</label><select><option>April 1</option><option>January 1</option></select></div>
+            <div class="form-group"><label>Interest Calculation</label><select><option>Reducing Balance</option><option>Flat Rate</option></select></div>
+            <div class="form-group"><label>Auto EMI Reminder (Days Before)</label><input type="number" value="3"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Database Connection</div>
+        <div class="form-grid">
+          <div class="form-group"><label>Database Type</label><select><option>MySQL</option><option>PostgreSQL</option><option>SQLite</option><option>MongoDB</option></select></div>
+          <div class="form-group"><label>Host</label><input type="text" placeholder="localhost" value="localhost"></div>
+          <div class="form-group"><label>Port</label><input type="number" placeholder="3306" value="3306"></div>
+          <div class="form-group"><label>Database Name</label><input type="text" placeholder="lms_db" value="lms_db"></div>
+          <div class="form-group"><label>Username</label><input type="text" placeholder="root" value="root"></div>
+          <div class="form-group"><label>Password</label><input type="password" placeholder="password"></div>
+          <div class="form-group full"><label>Connection String</label><input type="text" placeholder="Optional custom connection string"></div>
+        </div>
+        <div style="display:flex;gap:.75rem;margin-top:1rem">
+          <button class="btn btn-green" onclick="testDatabaseConnection()">Test Connection</button>
+          <button class="btn btn-outline" onclick="showNotif('Database settings saved!')">Save Settings</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end page-content -->
+</div><!-- end main -->
+
+<!-- ════════════ ADMIN ════════════ -->
+<div class="page" id="page-admin">
+  <div class="stat-row">
+    <div class="stat-chip"><div class="stat-chip-val">12</div><div class="stat-chip-label">Total Users</div></div>
+    <div class="stat-chip"><div class="stat-chip-val" style="color:var(--green)">8</div><div class="stat-chip-label">Active Users</div></div>
+    <div class="stat-chip"><div class="stat-chip-val" style="color:var(--gold)">3</div><div class="stat-chip-label">Pending Approval</div></div>
+    <div class="stat-chip"><div class="stat-chip-val" style="color:var(--red)">1</div><div class="stat-chip-label">Inactive Users</div></div>
+  </div>
+
+  <div class="tabs" style="margin-bottom:1.25rem">
+    <div class="tab active" onclick="showAdminTab('users', event)">Users</div>
+    <div class="tab" onclick="showAdminTab('roles', event)">Roles & Permissions</div>
+    <div class="tab" onclick="showAdminTab('passwords', event)">Password Management</div>
+    <div class="tab" onclick="showAdminTab('logs', event)">Activity Logs</div>
+    <div class="tab" onclick="showAdminTab('branches', event)">Branches & Locations</div>
+  </div>
+
+  <div id="admin-users" class="admin-tab active">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem">
+      <div style="font-size:.9rem;color:var(--muted2)">Manage system users and their access levels</div>
+      <button class="btn btn-green btn-sm" onclick="openAddUserModal()">+ Add User</button>
+    </div>
+
+    <div class="card" style="padding:0">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>User</th><th>Role</th><th>Department</th><th>Branch</th><th>Employer</th><th>Field Officer</th><th>Status</th><th>Last Login</th><th>Actions</th></tr></thead>
+          <tbody id="users-table-body">
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="admin-roles" class="admin-tab">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem">
+      <div style="font-size:.9rem;color:var(--muted2)">Configure roles and their permissions</div>
+      <button class="btn btn-green btn-sm" onclick="openModal('modal-add-role')">+ Add Role</button>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Super Admin</div>
+        <div style="font-size:.8rem;color:var(--muted2);margin-bottom:1rem">Full system access</div>
+        <div style="display:flex;flex-wrap:gap.3rem">
+          <span class="badge badge-green">Users</span>
+          <span class="badge badge-green">Loans</span>
+          <span class="badge badge-green">Reports</span>
+          <span class="badge badge-green">Settings</span>
+          <span class="badge badge-green">Admin</span>
+        </div>
+        <div style="margin-top:1rem">
+          <button class="btn btn-outline btn-sm">Edit Permissions</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Loan Officer</div>
+        <div style="font-size:.8rem;color:var(--muted2);margin-bottom:1rem">Loan processing and customer management</div>
+        <div style="display:flex;flex-wrap:gap.3rem">
+          <span class="badge badge-green">Loans</span>
+          <span class="badge badge-green">Customers</span>
+          <span class="badge badge-blue">Reports</span>
+        </div>
+        <div style="margin-top:1rem">
+          <button class="btn btn-outline btn-sm">Edit Permissions</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Credit Analyst</div>
+        <div style="font-size:.8rem;color:var(--muted2);margin-bottom:1rem">Credit assessment and risk analysis</div>
+        <div style="display:flex;flex-wrap:gap.3rem">
+          <span class="badge badge-green">Loans</span>
+          <span class="badge badge-green">Customers</span>
+          <span class="badge badge-blue">Reports</span>
+        </div>
+        <div style="margin-top:1rem">
+          <button class="btn btn-outline btn-sm">Edit Permissions</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Customer Support</div>
+        <div style="font-size:.8rem;color:var(--muted2);margin-bottom:1rem">Customer inquiries and support</div>
+        <div style="display:flex;flex-wrap:gap.3rem">
+          <span class="badge badge-green">Customers</span>
+          <span class="badge badge-blue">Loans</span>
+        </div>
+        <div style="margin-top:1rem">
+          <button class="btn btn-outline btn-sm">Edit Permissions</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="admin-passwords" class="admin-tab">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem">
+      <div style="font-size:.9rem;color:var(--muted2)">Manage user passwords and authentication</div>
+      <button class="btn btn-green btn-sm" onclick="openModal('modal-reset-password')">🔑 Reset Password</button>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Password Policies</div>
+        <div style="font-size:.8rem;color:var(--muted2);margin-bottom:1rem">Current password requirements</div>
+        <div style="display:flex;flex-direction:column;gap:.5rem">
+          <div style="display:flex;align-items:center;gap:.5rem;font-size:.8rem">
+            <span style="color:var(--green)">✓</span> Minimum 8 characters
+          </div>
+          <div style="display:flex;align-items:center;gap:.5rem;font-size:.8rem">
+            <span style="color:var(--green)">✓</span> At least one uppercase letter
+          </div>
+          <div style="display:flex;align-items:center;gap:.5rem;font-size:.8rem">
+            <span style="color:var(--green)">✓</span> At least one number
+          </div>
+          <div style="display:flex;align-items:center;gap:.5rem;font-size:.8rem">
+            <span style="color:var(--green)">✓</span> At least one special character
+          </div>
+        </div>
+        <div style="margin-top:1rem">
+          <button class="btn btn-outline btn-sm">Edit Policies</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Recent Password Changes</div>
+        <div style="font-size:.8rem;color:var(--muted2);margin-bottom:1rem">Last password reset activities</div>
+        <div style="display:flex;flex-direction:column;gap:.7rem">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-size:.8rem;font-weight:500">Rajesh Sharma</div>
+              <div style="font-size:.7rem;color:var(--muted2)">Password reset by Admin</div>
+            </div>
+            <div style="font-size:.7rem;color:var(--muted2)">2 hours ago</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-size:.8rem;font-weight:500">Priya Kumar</div>
+              <div style="font-size:.7rem;color:var(--muted2)">First login setup</div>
+            </div>
+            <div style="font-size:.7rem;color:var(--muted2)">1 day ago</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-size:.8rem;font-weight:500">Amit Kumar</div>
+              <div style="font-size:.7rem;color:var(--muted2)">Password reset by Admin</div>
+            </div>
+            <div style="font-size:.7rem;color:var(--muted2)">3 days ago</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="admin-logs" class="admin-tab">
+    <div class="card" style="padding:0">
+      <div style="padding:1rem 1.4rem;border-bottom:1px solid var(--border)">
+        <div style="font-size:.9rem;color:var(--muted2)">Recent system activities</div>
+      </div>
+      <div style="max-height:400px;overflow-y:auto">
+        <div style="padding:1rem 1.4rem;border-bottom:1px solid rgba(255,255,255,.05)">
+          <div style="display:flex;justify-content:space-between;margin-bottom:.3rem">
+            <span style="font-size:.8rem;font-weight:500">User Login</span>
+            <span style="font-size:.7rem;color:var(--muted2)">20 Apr 2026, 10:30 AM</span>
+          </div>
+          <div style="font-size:.75rem;color:var(--muted)">Admin User logged into the system</div>
+        </div>
+        <div style="padding:1rem 1.4rem;border-bottom:1px solid rgba(255,255,255,.05)">
+          <div style="display:flex;justify-content:space-between;margin-bottom:.3rem">
+            <span style="font-size:.8rem;font-weight:500">Loan Approved</span>
+            <span style="font-size:.7rem;color:var(--muted2)">19 Apr 2026, 3:45 PM</span>
+          </div>
+          <div style="font-size:.75rem;color:var(--muted)">Rajesh Sharma approved loan #LN-2853</div>
+        </div>
+        <div style="padding:1rem 1.4rem;border-bottom:1px solid rgba(255,255,255,.05)">
+          <div style="display:flex;justify-content:space-between;margin-bottom:.3rem">
+            <span style="font-size:.8rem;font-weight:500">User Created</span>
+            <span style="font-size:.7rem;color:var(--muted2)">18 Apr 2026, 9:15 AM</span>
+          </div>
+          <div style="font-size:.75rem;color:var(--muted)">Admin User created new user: Priya Kumar</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="admin-branches" class="admin-tab">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem">
+      <div style="font-size:.9rem;color:var(--muted2)">Manage branches, districts, villages, and locations</div>
+      <button class="btn btn-green btn-sm" onclick="openModal('modal-add-branch')">+ Add Branch</button>
+    </div>
+
+    <div class="card" style="padding:0">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Branch Name</th><th>District</th><th>Village</th><th>Location</th><th>Manager</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr>
+              <td style="font-weight:500">Mumbai Central</td>
+              <td>Mumbai</td>
+              <td>—</td>
+              <td>Bandra Kurla Complex</td>
+              <td>Rajesh Sharma</td>
+              <td><span class="badge badge-green">Active</span></td>
+              <td><div style="display:flex;gap:.3rem"><button class="btn btn-outline btn-sm" onclick="editBranch('Mumbai Central')">Edit</button><button class="btn btn-red btn-sm" onclick="deleteBranch('Mumbai Central')">Delete</button></div></td>
+            </tr>
+            <tr>
+              <td style="font-weight:500">Pune Branch</td>
+              <td>Pune</td>
+              <td>—</td>
+              <td>Shivaji Nagar</td>
+              <td>Priya Kumar</td>
+              <td><span class="badge badge-green">Active</span></td>
+              <td><div style="display:flex;gap:.3rem"><button class="btn btn-outline btn-sm" onclick="editBranch('Pune Branch')">Edit</button><button class="btn btn-red btn-sm" onclick="deleteBranch('Pune Branch')">Delete</button></div></td>
+            </tr>
+            <tr>
+              <td style="font-weight:500">Rural Hub</td>
+              <td>Thane</td>
+              <td>Badlapur</td>
+              <td>Main Road</td>
+              <td>Amit Kumar</td>
+              <td><span class="badge badge-gold">Under Development</span></td>
+              <td><div style="display:flex;gap:.3rem"><button class="btn btn-outline btn-sm" onclick="editBranch('Rural Hub')">Edit</button><button class="btn btn-red btn-sm" onclick="deleteBranch('Rural Hub')">Delete</button></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ NEW LOAN MODAL ══ -->
+<div class="modal-overlay" id="modal-loan">
+  <div class="modal">
+    <div class="modal-title">
+      New Loan Application
+      <span class="modal-close" onclick="closeModal('modal-loan')">✕</span>
+    </div>
+    <div class="form-grid">
+      <div class="form-group full"><label>Select Customer</label><select><option>-- Search Customer --</option><option>Rajesh Kumar (CUS-10042)</option><option>Priya Sharma (CUS-10041)</option><option>Amit Patel (CUS-10040)</option></select></div>
+      <div class="form-group"><label>Loan Product</label><select><option>Home Loan</option><option>Personal Loan</option><option>Business Loan</option><option>Vehicle Loan</option><option>Education Loan</option></select></div>
+      <div class="form-group"><label>Loan Amount (₹)</label><input type="number" placeholder="e.g. 500000"></div>
+      <div class="form-group"><label>Tenure (Months)</label><input type="number" placeholder="e.g. 60"></div>
+      <div class="form-group"><label>Interest Rate (%)</label><input type="number" placeholder="e.g. 11.5" step="0.1"></div>
+      <div class="form-group"><label>Disbursement Date</label><input type="date"></div>
+      <div class="form-group"><label>Purpose</label><select><option>Home Purchase</option><option>Business Expansion</option><option>Personal Use</option><option>Vehicle Purchase</option><option>Education</option></select></div>
+      <div class="form-group"><label>Processing Fee (₹)</label><input type="number" placeholder="e.g. 5000"></div>
+      <div class="form-group full"><label>Notes / Remarks</label><textarea placeholder="Any additional notes..."></textarea></div>
+    </div>
+    <div style="display:flex;gap:.75rem;justify-content:flex-end;margin-top:1.5rem">
+      <button class="btn btn-outline" onclick="closeModal('modal-loan')">Cancel</button>
+      <button class="btn btn-green" onclick="submitLoan()">Submit Application</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ DISBURSE MODAL ══ -->
+<div class="modal-overlay" id="modal-disburse">
+  <div class="modal">
+    <div class="modal-title">
+      Process Disbursement
+      <span class="modal-close" onclick="closeModal('modal-disburse')">✕</span>
+    </div>
+    <div style="background:rgba(0,200,150,.06);border:1px solid rgba(0,200,150,.15);border-radius:8px;padding:1rem;margin-bottom:1.25rem;font-size:.83rem">
+      <div style="color:var(--green);font-weight:500;margin-bottom:.4rem">Loan #LN-2853 — Priya Sharma</div>
+      <div style="color:var(--muted2)">Personal Loan · ₹3,50,000 · 11.5% p.a. · 36 months</div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Disbursement Amount (₹)</label><input type="number" value="350000"></div>
+      <div class="form-group"><label>Transfer Mode</label><select><option>NEFT</option><option>RTGS</option><option>IMPS</option><option>UPI</option></select></div>
+      <div class="form-group"><label>Beneficiary Bank</label><input placeholder="e.g. HDFC Bank"></div>
+      <div class="form-group"><label>Account Number</label><input placeholder="Account number"></div>
+      <div class="form-group"><label>IFSC Code</label><input placeholder="e.g. HDFC0001234"></div>
+      <div class="form-group"><label>Disbursement Date</label><input type="date"></div>
+      <div class="form-group full"><label>Remarks</label><textarea placeholder="Disbursement remarks..." rows="2"></textarea></div>
+    </div>
+    <div style="display:flex;gap:.75rem;justify-content:flex-end;margin-top:1.5rem">
+      <button class="btn btn-outline" onclick="closeModal('modal-disburse')">Cancel</button>
+      <button class="btn btn-green" onclick="submitDisburse()">Confirm & Disburse</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ADD USER MODAL ══ -->
+<div class="modal-overlay" id="modal-add-user">
+  <div class="modal">
+    <div class="modal-title" id="modal-add-user-title">
+      Add New User
+      <span class="modal-close" onclick="closeModal('modal-add-user')">✕</span>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Full Name *</label><input id="user-fullname" placeholder="e.g. John Doe"></div>
+      <div class="form-group"><label>Email *</label><input id="user-email" type="email" placeholder="john@example.com"></div>
+      <div class="form-group"><label>Username *</label><input id="user-username" placeholder="johndoe"></div>
+      <div class="form-group"><label>Password *</label><input id="user-password" type="password" placeholder="••••••••"></div>
+      <div class="form-group"><label>Role *</label>
+        <select id="user-role">
+          <option value="">-- Select Role --</option>
+          <option>Super Admin</option>
+          <option>Loan Officer</option>
+          <option>Credit Analyst</option>
+          <option>Customer Support</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Department</label><input id="user-department" placeholder="e.g. Operations"></div>
+      <div class="form-group"><label>Branch</label>
+        <select id="user-branch">
+          <option value="">-- Select Branch --</option>
+          <option>Mumbai Central</option>
+          <option>Pune Branch</option>
+          <option>Rural Hub</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Employer / Organisation</label><input id="user-employer" placeholder="e.g. Scale Finance"></div>
+      <div class="form-group"><label>Field Officer</label>
+        <select id="user-field-officer">
+          <option value="">-- Select Field Officer --</option>
+          <option>Rajesh Sharma</option>
+          <option>Maya Singh</option>
+          <option>Kiran Patel</option>
+          <option>Sneha Verma</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Phone</label><input id="user-phone" placeholder="+91 XXXXX XXXXX"></div>
+      <div class="form-group"><label>Status</label>
+        <select id="user-status">
+          <option>Active</option>
+          <option>Pending</option>
+          <option>Inactive</option>
+        </select>
+      </div>
+    </div>
+    <div id="user-error" style="display:none;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);border-radius:8px;padding:.7rem 1rem;font-size:.8rem;color:var(--red);margin-bottom:1rem"></div>
+    <div style="display:flex;gap:.75rem;justify-content:flex-end">
+      <button class="btn btn-outline" onclick="closeModal('modal-add-user')">Cancel</button>
+      <button class="btn btn-green" id="user-save-button" onclick="createUser()">Create User</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ADD ROLE MODAL ══ -->
+<div class="modal-overlay" id="modal-add-role">
+  <div class="modal">
+    <div class="modal-title">
+      Add New Role
+      <span class="modal-close" onclick="closeModal('modal-add-role')">✕</span>
+    </div>
+    <div class="form-grid">
+      <div class="form-group full"><label>Role Name *</label><input id="role-name" placeholder="e.g. Loan Officer"></div>
+      <div class="form-group full"><label>Description</label><textarea id="role-description" rows="2" placeholder="Role description and responsibilities"></textarea></div>
+    </div>
+    <div style="margin-bottom:1rem">
+      <div style="font-size:.8rem;color:var(--muted2);margin-bottom:.5rem">Permissions</div>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:.5rem">
+        <label style="display:flex;align-items:center;gap:.5rem;font-size:.8rem">
+          <input type="checkbox" id="perm-users"> Users Management
+        </label>
+        <label style="display:flex;align-items:center;gap:.5rem;font-size:.8rem">
+          <input type="checkbox" id="perm-loans"> Loan Applications
+        </label>
+        <label style="display:flex;align-items:center;gap:.5rem;font-size:.8rem">
+          <input type="checkbox" id="perm-customers"> Customer Management
+        </label>
+        <label style="display:flex;align-items:center;gap:.5rem;font-size:.8rem">
+          <input type="checkbox" id="perm-reports"> Reports & Analytics
+        </label>
+        <label style="display:flex;align-items:center;gap:.5rem;font-size:.8rem">
+          <input type="checkbox" id="perm-settings"> System Settings
+        </label>
+        <label style="display:flex;align-items:center;gap:.5rem;font-size:.8rem">
+          <input type="checkbox" id="perm-admin"> Administration
+        </label>
+      </div>
+    </div>
+    <div style="display:flex;gap:.75rem;justify-content:flex-end">
+      <button class="btn btn-outline" onclick="closeModal('modal-add-role')">Cancel</button>
+      <button class="btn btn-green" onclick="createRole()">Create Role</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ADD BRANCH MODAL ══ -->
+<div class="modal-overlay" id="modal-add-branch">
+  <div class="modal">
+    <div class="modal-title">
+      Add New Branch
+      <span class="modal-close" onclick="closeModal('modal-add-branch')">✕</span>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Branch Name *</label><input id="branch-name" placeholder="e.g. Mumbai Central"></div>
+      <div class="form-group"><label>District *</label><input id="branch-district" placeholder="e.g. Mumbai"></div>
+      <div class="form-group"><label>Village</label><input id="branch-village" placeholder="e.g. Badlapur (optional)"></div>
+      <div class="form-group"><label>Location *</label><input id="branch-location" placeholder="e.g. Bandra Kurla Complex"></div>
+      <div class="form-group"><label>Branch Manager</label><select id="branch-manager">
+        <option value="">-- Select Manager --</option>
+        <option>Rajesh Sharma</option>
+        <option>Priya Kumar</option>
+        <option>Amit Kumar</option>
+      </select></div>
+      <div class="form-group"><label>Status</label><select id="branch-status"><option>Active</option><option>Under Development</option><option>Inactive</option></select></div>
+      <div class="form-group full"><label>Address</label><textarea id="branch-address" rows="2" placeholder="Full address of the branch"></textarea></div>
+      <div class="form-group"><label>Contact Number</label><input id="branch-phone" placeholder="+91 XXXXX XXXXX"></div>
+    </div>
+    <div id="branch-error" style="display:none;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);border-radius:8px;padding:.7rem 1rem;font-size:.8rem;color:var(--red);margin-bottom:1rem"></div>
+    <div style="display:flex;gap:.75rem;justify-content:flex-end">
+      <button class="btn btn-outline" onclick="closeModal('modal-add-branch')">Cancel</button>
+      <button class="btn btn-green" onclick="createBranch()">Create Branch</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ LOGIN MODAL ══ -->
+<div class="modal-overlay" id="modal-login" style="display:flex">
+  <div class="modal login-modal">
+    <div class="login-header">
+      <div>
+        <div class="login-brand">◈</div>
+        <div class="login-title">SCALE FINANCE</div>
+        <div class="login-subtitle">Secure Loan Management System</div>
+      </div>
+      <div class="login-badge">Admin Access</div>
+    </div>
+    <div class="login-intro">
+      Please sign in to continue. Your credentials are private and will not be displayed on screen.
+    </div>
+    <div class="form-grid" style="gap:1.5rem">
+      <div class="form-group full"><label>Username</label><input id="login-username" placeholder="Enter username"></div>
+      <div class="form-group full"><label>Password</label><input id="login-password" type="password" placeholder="Enter password"></div>
+    </div>
+    <div id="login-error" style="display:none;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);border-radius:8px;padding:.7rem 1rem;font-size:.8rem;color:var(--red);margin:1.5rem 0 0 0"></div>
+    <button class="btn btn-green" style="width:100%;margin-top:1.5rem" onclick="loginUser()">Login</button>
+  </div>
+</div>
+
+<!-- ══ ADD PRODUCT MODAL ══ -->
+<div class="modal-overlay" id="modal-add-product">
+  <div class="modal">
+    <div class="modal-title">
+      Add Loan Product
+      <span class="modal-close" onclick="closeModal('modal-add-product')">✕</span>
+    </div>
+    <div class="form-grid">
+      <div class="form-group full"><label>Product Name *</label><input id="product-name" placeholder="e.g. Personal Loan"></div>
+      <div class="form-group full"><label>Description</label><textarea id="product-description" rows="2" placeholder="Short product summary"></textarea></div>
+      <div class="form-group"><label>Interest Rate (%)</label><input id="product-rate" type="number" placeholder="e.g. 11.5" step="0.1"></div>
+      <div class="form-group"><label>Min Amount (₹)</label><input id="product-min-amount" type="number" placeholder="e.g. 50000"></div>
+      <div class="form-group"><label>Max Amount (₹)</label><input id="product-max-amount" type="number" placeholder="e.g. 2500000"></div>
+      <div class="form-group"><label>Tenure</label><input id="product-tenure" placeholder="e.g. 1 – 5 Years"></div>
+      <div class="form-group"><label>Processing Fee</label><input id="product-fee" placeholder="e.g. 1% – 2%"></div>
+      <div class="form-group"><label>Minimum CIBIL</label><input id="product-cibil" placeholder="e.g. 680"></div>
+      <div class="form-group"><label>Disbursement Mode</label>
+        <select id="product-disbursement">
+          <option value="">-- Select Mode --</option>
+          <option>NEFT</option>
+          <option>RTGS</option>
+          <option>IMPS</option>
+          <option>Cash</option>
+          <option>Cheque</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Status</label>
+        <select id="product-status">
+          <option>Active</option>
+          <option>Inactive</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin:1rem 0">
+      <div style="font-size:.8rem;color:var(--muted2);margin-bottom:.5rem">Assignable Roles</div>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:.5rem">
+        <label style="display:flex;align-items:center;gap:.5rem;font-size:.8rem"><input type="checkbox" id="role-assign-superadmin"> Super Admin</label>
+        <label style="display:flex;align-items:center;gap:.5rem;font-size:.8rem"><input type="checkbox" id="role-assign-loanofficer"> Loan Officer</label>
+        <label style="display:flex;align-items:center;gap:.5rem;font-size:.8rem"><input type="checkbox" id="role-assign-analyst"> Credit Analyst</label>
+        <label style="display:flex;align-items:center;gap:.5rem;font-size:.8rem"><input type="checkbox" id="role-assign-support"> Customer Support</label>
+      </div>
+    </div>
+    <div style="display:flex;gap:.75rem;justify-content:flex-end">
+      <button class="btn btn-outline" onclick="closeModal('modal-add-product')">Cancel</button>
+      <button class="btn btn-green" onclick="createProduct()">Create Product</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ RESET PASSWORD MODAL ══ -->
+<div class="modal-overlay" id="modal-reset-password">
+  <div class="modal">
+    <div class="modal-title">
+      Reset User Password
+      <span class="modal-close" onclick="closeModal('modal-reset-password')">✕</span>
+    </div>
+    <div class="form-grid">
+      <div class="form-group full"><label>Select User *</label>
+        <select id="reset-user-select">
+          <option value="">-- Select User --</option>
+          <option value="admin">Admin User (Super Admin)</option>
+          <option value="rajesh">Rajesh Sharma (Loan Officer)</option>
+          <option value="priya">Priya Kumar (Credit Analyst)</option>
+          <option value="amit">Amit Kumar (Loan Officer)</option>
+        </select>
+      </div>
+      <div class="form-group full"><label>New Password *</label><input id="reset-new-password" type="password" placeholder="Enter new password"></div>
+      <div class="form-group full"><label>Confirm Password *</label><input id="reset-confirm-password" type="password" placeholder="Confirm new password"></div>
+      <div class="form-group full">
+        <label style="display:flex;align-items:center;gap:.5rem">
+          <input type="checkbox" id="reset-force-change"> Force password change on next login
+        </label>
+      </div>
+    </div>
+    <div id="reset-error" style="display:none;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);border-radius:8px;padding:.7rem 1rem;font-size:.8rem;color:var(--red);margin-bottom:1rem"></div>
+    <div style="display:flex;gap:.75rem;justify-content:flex-end">
+      <button class="btn btn-outline" onclick="closeModal('modal-reset-password')">Cancel</button>
+      <button class="btn btn-green" onclick="resetPassword()">Reset Password</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ASSIGN USER MODAL ══ -->
+<div class="modal-overlay" id="modal-assign-user">
+  <div class="modal">
+    <div class="modal-title">
+      Assign User Role & Permissions
+      <span class="modal-close" onclick="closeModal('modal-assign-user')">✕</span>
+    </div>
+    <div id="assign-user-info" style="margin-bottom:1.5rem;padding:1rem;background:var(--card2);border-radius:8px">
+      <!-- User info will be populated by JavaScript -->
+    </div>
+    <div class="form-grid">
+      <div class="form-group full"><label>Current Role</label><input id="assign-current-role" readonly></div>
+      <div class="form-group full"><label>Assign New Role *</label>
+        <select id="assign-new-role">
+          <option value="">-- Select New Role --</option>
+          <option>Super Admin</option>
+          <option>Loan Officer</option>
+          <option>Credit Analyst</option>
+          <option>Customer Support</option>
+        </select>
+      </div>
+      <div class="form-group full"><label>Department</label><input id="assign-department" placeholder="e.g. Operations, IT, Risk"></div>
+      <div class="form-group full"><label>Status</label>
+        <select id="assign-status">
+          <option>Active</option>
+          <option>Inactive</option>
+          <option>Pending</option>
+        </select>
+      </div>
+    </div>
+    <div id="assign-error" style="display:none;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);border-radius:8px;padding:.7rem 1rem;font-size:.8rem;color:var(--red);margin-bottom:1rem"></div>
+    <div style="display:flex;gap:.75rem;justify-content:flex-end">
+      <button class="btn btn-outline" onclick="closeModal('modal-assign-user')">Cancel</button>
+      <button class="btn btn-green" onclick="updateUserAssignment()">Update Assignment</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ DELETE USER CONFIRMATION MODAL ══ -->
+<div class="modal-overlay" id="modal-delete-user">
+  <div class="modal" style="max-width:450px">
+    <div class="modal-title">
+      Confirm User Deletion
+      <span class="modal-close" onclick="closeModal('modal-delete-user')">✕</span>
+    </div>
+    <div style="text-align:center;padding:1.5rem 0">
+      <div style="font-size:3rem;margin-bottom:1rem">⚠️</div>
+      <div style="font-size:1.1rem;font-weight:600;margin-bottom:.5rem">Delete User Account</div>
+      <div style="font-size:.9rem;color:var(--muted2);margin-bottom:1.5rem">
+        Are you sure you want to delete <strong id="delete-user-name"></strong>? This action cannot be undone.
+      </div>
+      <div style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);border-radius:8px;padding:1rem;margin-bottom:1.5rem">
+        <div style="font-size:.8rem;color:var(--red);font-weight:500;margin-bottom:.5rem">This will permanently delete:</div>
+        <ul style="font-size:.8rem;color:var(--muted);text-align:left;margin:0;padding-left:1rem">
+          <li>User account and login credentials</li>
+          <li>All user permissions and role assignments</li>
+          <li>Activity logs and audit trail</li>
+          <li>Associated data and preferences</li>
+        </ul>
+      </div>
+      <div style="display:flex;gap:.75rem;justify-content:center">
+        <button class="btn btn-outline" onclick="closeModal('modal-delete-user')">Cancel</button>
+        <button class="btn btn-red" onclick="confirmDeleteUser()">Delete User</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ADD CUSTOMER MODAL ══ -->
+<div class="modal-overlay" id="modal-customer">
+  <div class="modal" style="max-width:620px">
+    <div class="modal-title">
+      Add New Customer
+      <span class="modal-close" onclick="closeModal('modal-customer')">✕</span>
+    </div>
+
+    <div style="font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin-bottom:.8rem">Personal Details</div>
+    <div class="form-grid" style="margin-bottom:1.2rem">
+      <div class="form-group"><label>First Name *</label><input id="cust-fname" placeholder="e.g. Rajesh"></div>
+      <div class="form-group"><label>Last Name *</label><input id="cust-lname" placeholder="e.g. Kumar"></div>
+      <div class="form-group"><label>Date of Birth *</label><input id="cust-dob" type="date"></div>
+      <div class="form-group"><label>Gender</label>
+        <select id="cust-gender"><option value="">-- Select --</option><option>Male</option><option>Female</option><option>Other</option></select>
+      </div>
+      <div class="form-group"><label>Mobile Number *</label><input id="cust-mobile" placeholder="+91 XXXXX XXXXX" maxlength="15"></div>
+      <div class="form-group"><label>Email Address</label><input id="cust-email" type="email" placeholder="email@example.com"></div>
+    </div>
+
+    <div style="font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin-bottom:.8rem">KYC & Identity</div>
+    <div class="form-grid" style="margin-bottom:1.2rem">
+      <div class="form-group"><label>PAN Number *</label><input id="cust-pan" placeholder="ABCDE1234F" maxlength="10" style="text-transform:uppercase"></div>
+      <div class="form-group"><label>Aadhaar Number *</label><input id="cust-aadhaar" placeholder="XXXX XXXX XXXX" maxlength="14"></div>
+      <div class="form-group"><label>KYC Status</label>
+        <select id="cust-kyc"><option>Pending</option><option>Verified</option><option>Rejected</option></select>
+      </div>
+      <div class="form-group"><label>CIBIL Score</label><input id="cust-cibil" type="number" placeholder="e.g. 750" min="300" max="900"></div>
+    </div>
+
+    <div style="font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin-bottom:.8rem">Address</div>
+    <div class="form-grid" style="margin-bottom:1.2rem">
+      <div class="form-group full"><label>Street Address *</label><input id="cust-addr" placeholder="House No., Street, Area"></div>
+      <div class="form-group"><label>City *</label><input id="cust-city" placeholder="e.g. Mumbai"></div>
+      <div class="form-group"><label>State *</label>
+        <select id="cust-state">
+          <option value="">-- Select State --</option>
+          <option>Andhra Pradesh</option><option>Bihar</option><option>Delhi</option>
+          <option>Gujarat</option><option>Karnataka</option><option>Kerala</option>
+          <option>Madhya Pradesh</option><option>Maharashtra</option><option>Punjab</option>
+          <option>Rajasthan</option><option>Tamil Nadu</option><option>Telangana</option>
+          <option>Uttar Pradesh</option><option>West Bengal</option>
+        </select>
+      </div>
+      <div class="form-group"><label>PIN Code *</label><input id="cust-pin" placeholder="e.g. 400001" maxlength="6"></div>
+    </div>
+
+    <div style="font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin-bottom:.8rem">Financial Details</div>
+    <div class="form-grid" style="margin-bottom:1.5rem">
+      <div class="form-group"><label>Employment Type</label>
+        <select id="cust-emptype"><option>Salaried</option><option>Self-Employed</option><option>Business Owner</option><option>Retired</option><option>Other</option></select>
+      </div>
+      <div class="form-group"><label>Monthly Income (₹)</label><input id="cust-income" type="number" placeholder="e.g. 75000"></div>
+      <div class="form-group"><label>Employer / Business Name</label><input id="cust-employer" placeholder="e.g. Infosys Ltd"></div>
+      <div class="form-group"><label>Bank Account Number</label><input id="cust-bank" placeholder="Account number"></div>
+    </div>
+
+    <div id="cust-error" style="display:none;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);border-radius:8px;padding:.7rem 1rem;font-size:.8rem;color:var(--red);margin-bottom:1rem"></div>
+
+    <div style="display:flex;gap:.75rem;justify-content:flex-end">
+      <button class="btn btn-outline" onclick="closeModal('modal-customer')">Cancel</button>
+      <button class="btn btn-green" onclick="submitCustomer()">Save Customer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ LOAN DETAILS MODAL ══ -->
+<div class="modal-overlay" id="modal-loan-details">
+  <div class="modal">
+    <div class="modal-title">
+      Loan Details
+      <span class="modal-close" onclick="closeModal('modal-loan-details')">✕</span>
+    </div>
+    <div id="loan-details-content">
+      <!-- Content will be populated by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- ══ APPLICATION DETAILS MODAL ══ -->
+<div class="modal-overlay" id="modal-application-details">
+  <div class="modal">
+    <div class="modal-title">
+      Application Details
+      <span class="modal-close" onclick="closeModal('modal-application-details')">✕</span>
+    </div>
+    <div id="application-details-content">
+      <!-- Content will be populated by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- ══ CUSTOMER DETAILS MODAL ══ -->
+<div class="modal-overlay" id="modal-customer-details">
+  <div class="modal">
+    <div class="modal-title">
+      Customer Details
+      <span class="modal-close" onclick="closeModal('modal-customer-details')">✕</span>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Customer ID</label><input value="CUS-10042" readonly></div>
+      <div class="form-group"><label>Full Name</label><input value="Rajesh Kumar" readonly></div>
+      <div class="form-group"><label>Phone</label><input value="+91 98765 43210" readonly></div>
+      <div class="form-group"><label>Email</label><input value="rajesh@example.com" readonly></div>
+      <div class="form-group"><label>KYC Status</label><input value="Verified" readonly></div>
+      <div class="form-group"><label>CIBIL Score</label><input value="642" readonly></div>
+      <div class="form-group full"><label>Address</label><textarea readonly>Mumbai, Maharashtra</textarea></div>
+      <div class="form-group"><label>Active Loans</label><input value="2" readonly></div>
+      <div class="form-group"><label>Total Exposure</label><input value="₹48,50,000" readonly></div>
+    </div>
+    <div style="display:flex;gap:.75rem;justify-content:flex-end;margin-top:1.5rem">
+      <button class="btn btn-outline" onclick="closeModal('modal-customer-details')">Close</button>
+      <button class="btn btn-blue" onclick="editCustomer()">Edit Customer</button>
+    </div>
+  </div>
+</div>
+
+<!-- COLLECTION MANAGER MODAL -->
+<div class="modal-overlay" id="modal-collection-manager">
+  <div class="modal" style="max-width:760px">
+    <div class="modal-title">
+      Loan Collection Manager
+      <span class="modal-close" onclick="closeModal('modal-collection-manager')">✕</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;gap:1rem;flex-wrap:wrap">
+      <div>
+        <div style="font-size:1rem;font-weight:600">Manage all active collections</div>
+        <div style="font-size:.8rem;color:var(--muted2)">Review UPI/NACH statuses, update match results and bulk reconcile payments.</div>
+      </div>
+      <button class="btn btn-blue btn-sm" onclick="runCollectionReconciliation()">Run Reconciliation</button>
+    </div>
+    <div class="table-wrap" style="max-height:360px;overflow-y:auto">
+      <table>
+        <thead><tr><th>Loan ID</th><th>Borrower</th><th>Due Date</th><th>Outstanding</th><th>Mode</th><th>Recon Status</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td style="font-family:var(--mono);font-size:.78rem">#LN-2801</td><td>Mohit Jain</td><td>15 Apr 2026</td><td>₹22,400</td><td>UPI</td><td><span class="badge badge-gold">Pending</span></td><td><button class="btn btn-outline btn-sm" onclick="markCollectionDone('#LN-2801')">Mark Done</button></td></tr>
+          <tr><td style="font-family:var(--mono);font-size:.78rem">#LN-2790</td><td>Kiran Bhat</td><td>18 Apr 2026</td><td>₹18,600</td><td>NACH</td><td><span class="badge badge-red">Mismatch</span></td><td><button class="btn btn-outline btn-sm" onclick="markCollectionDone('#LN-2790')">Resolve</button></td></tr>
+          <tr><td style="font-family:var(--mono);font-size:.78rem">#LN-2768</td><td>Ramesh Iyer</td><td>21 Apr 2026</td><td>₹28,500</td><td>UPI</td><td><span class="badge badge-green">Matched</span></td><td><button class="btn btn-outline btn-sm" onclick="markCollectionDone('#LN-2768')">View</button></td></tr>
+          <tr><td style="font-family:var(--mono);font-size:.78rem">#LN-2772</td><td>Shalini Nair</td><td>20 Apr 2026</td><td>₹12,800</td><td>NACH</td><td><span class="badge badge-gold">Pending</span></td><td><button class="btn btn-outline btn-sm" onclick="markCollectionDone('#LN-2772')">Resolve</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:.75rem;margin-top:1rem">
+      <button class="btn btn-outline" onclick="closeModal('modal-collection-manager')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATION -->
+<div class="notif" id="notif">✓ <span id="notif-text">Done!</span></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
