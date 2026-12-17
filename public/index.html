@@ -1122,19 +1122,15 @@ textarea{resize:vertical;min-height:80px}
         </div>
       </div>
       <div class="card">
-        <div class="card-title">Database Connection</div>
+        <div class="card-title">Supabase Database Connection</div>
         <div class="form-grid">
-          <div class="form-group"><label>Database Type</label><select><option>MySQL</option><option>PostgreSQL</option><option>SQLite</option><option>MongoDB</option></select></div>
-          <div class="form-group"><label>Host</label><input type="text" placeholder="localhost" value="localhost"></div>
-          <div class="form-group"><label>Port</label><input type="number" placeholder="3306" value="3306"></div>
-          <div class="form-group"><label>Database Name</label><input type="text" placeholder="lms_db" value="lms_db"></div>
-          <div class="form-group"><label>Username</label><input type="text" placeholder="root" value="root"></div>
-          <div class="form-group"><label>Password</label><input type="password" placeholder="password"></div>
-          <div class="form-group full"><label>Connection String</label><input type="text" placeholder="Optional custom connection string"></div>
+          <div class="form-group full"><label for="supabase-url">Project URL</label><input id="supabase-url" type="url" placeholder="https://your-project.supabase.co" autocomplete="url"></div>
+          <div class="form-group full"><label for="supabase-anon-key">Publishable / anon public key</label><input id="supabase-anon-key" type="password" placeholder="Paste your Supabase publishable or anon public key" autocomplete="off"></div>
         </div>
+        <div id="database-status" role="status" style="font-size:.82rem;color:var(--muted2);margin-top:.75rem">Database not configured — using demo mode.</div>
         <div style="display:flex;gap:.75rem;margin-top:1rem">
           <button class="btn btn-green" onclick="testDatabaseConnection()">Test Connection</button>
-          <button class="btn btn-outline" onclick="showNotif('Database settings saved!')">Save Settings</button>
+          <button class="btn btn-outline" onclick="saveDatabaseSettings()">Save &amp; Connect</button>
         </div>
       </div>
     </div>
@@ -1806,12 +1802,52 @@ textarea{resize:vertical;min-height:80px}
 // ══ SUPABASE CONFIG ══  (fill these two values — see README.md)
 // The anon key is meant to be public. Security comes from the Row Level Security rules in supabase/schema.sql.
 window.LMS_CONFIG = {
-  SUPABASE_URL: '',        // e.g. https://abcdxyz.supabase.co
-  SUPABASE_ANON_KEY: ''    // Project Settings > API > anon public key
+  SUPABASE_URL: 'https://xndpohjsxlmcjolahkpj.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_NMk_nKN6Cz3oEEUEH0wfPA_zPhdYU9j'
 };
-window.sb = (window.supabase && LMS_CONFIG.SUPABASE_URL && LMS_CONFIG.SUPABASE_ANON_KEY)
-  ? window.supabase.createClient(LMS_CONFIG.SUPABASE_URL, LMS_CONFIG.SUPABASE_ANON_KEY)
-  : null;
+let lmsDatabaseConfigError = '';
+try {
+  const savedConfig = localStorage.getItem('sabrimala_lms_supabase_config');
+  if (savedConfig) {
+    const config = JSON.parse(savedConfig);
+    if (!config || typeof config.url !== 'string' || typeof config.anonKey !== 'string') {
+      throw new Error('Saved Supabase settings are invalid.');
+    }
+    if (config.url.trim() && config.anonKey.trim()) {
+      window.LMS_CONFIG.SUPABASE_URL = config.url;
+      window.LMS_CONFIG.SUPABASE_ANON_KEY = config.anonKey;
+    }
+  }
+} catch (error) {
+  lmsDatabaseConfigError = 'Could not load saved database settings: ' + error.message;
+}
+
+function lmsConfigureSupabase(url, anonKey) {
+  const projectUrl = url.trim();
+  const publicKey = anonKey.trim();
+  if (!projectUrl && !publicKey) {
+    window.LMS_CONFIG.SUPABASE_URL = '';
+    window.LMS_CONFIG.SUPABASE_ANON_KEY = '';
+    window.sb = null;
+    return;
+  }
+  if (!projectUrl || !publicKey) throw new Error('Enter both the Supabase Project URL and anon public key.');
+  const parsedUrl = new URL(projectUrl);
+  if (!['https:', 'http:'].includes(parsedUrl.protocol)) throw new Error('Project URL must use HTTPS (HTTP is allowed for local development).');
+  if (!window.supabase) throw new Error('Supabase client library did not load. Check your internet connection and reload.');
+  window.LMS_CONFIG.SUPABASE_URL = projectUrl;
+  window.LMS_CONFIG.SUPABASE_ANON_KEY = publicKey;
+  window.sb = window.supabase.createClient(projectUrl, publicKey);
+}
+
+window.sb = null;
+if (!lmsDatabaseConfigError) {
+  try {
+    lmsConfigureSupabase(window.LMS_CONFIG.SUPABASE_URL, window.LMS_CONFIG.SUPABASE_ANON_KEY);
+  } catch (error) {
+    lmsDatabaseConfigError = error.message;
+  }
+}
 
 function lmsEsc(v) {
   return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1823,6 +1859,15 @@ async function lmsSha256(text) {
 window.addEventListener('DOMContentLoaded', () => {
   const m = document.getElementById('login-mode');
   if (m) m.textContent = window.sb ? '' : 'Demo mode — database not connected';
+  document.getElementById('supabase-url').value = window.LMS_CONFIG.SUPABASE_URL;
+  document.getElementById('supabase-anon-key').value = window.LMS_CONFIG.SUPABASE_ANON_KEY;
+  const status = document.getElementById('database-status');
+  if (lmsDatabaseConfigError) {
+    status.textContent = lmsDatabaseConfigError;
+    status.style.color = 'var(--red)';
+  } else if (window.sb) {
+    status.textContent = 'Supabase configured. Test the connection to verify database access.';
+  }
 });
 
 // Save one customer to Supabase. Returns the customer code, or null in demo mode.
@@ -2007,9 +2052,48 @@ function submitDisburse() {
   showNotif('Disbursement processed! Ref: DSB-8813');
 }
 
-function testDatabaseConnection() {
-  // Simulate database connection test
-  showNotif('Database connection successful!');
+async function testDatabaseConnection() {
+  const status = document.getElementById('database-status');
+  if (!window.sb) {
+    const message = 'Configure the Supabase Project URL and anon public key first.';
+    status.textContent = message;
+    status.style.color = 'var(--red)';
+    showNotif(message, 'error');
+    return false;
+  }
+
+  status.textContent = 'Checking Supabase connection...';
+  status.style.color = 'var(--muted2)';
+  try {
+    const { error } = await window.sb.from('profiles').select('id').limit(1);
+    if (error) throw error;
+    status.textContent = 'Connected to Supabase. The profiles table is reachable.';
+    status.style.color = 'var(--green)';
+    showNotif('Database connection successful!');
+    return true;
+  } catch (error) {
+    const message = 'Database connection failed: ' + error.message;
+    status.textContent = message;
+    status.style.color = 'var(--red)';
+    showNotif(message, 'error');
+    return false;
+  }
+}
+
+async function saveDatabaseSettings() {
+  const url = document.getElementById('supabase-url').value.trim();
+  const anonKey = document.getElementById('supabase-anon-key').value.trim();
+  try {
+    lmsConfigureSupabase(url, anonKey);
+    localStorage.setItem('sabrimala_lms_supabase_config', JSON.stringify({ url, anonKey }));
+    document.getElementById('login-mode').textContent = window.sb ? '' : 'Demo mode — database not connected';
+    await testDatabaseConnection();
+  } catch (error) {
+    const status = document.getElementById('database-status');
+    status.textContent = 'Could not save database settings: ' + error.message;
+    status.style.color = 'var(--red)';
+    showNotif('Could not save database settings: ' + error.message, 'error');
+  }
 }
 
 function importCustomers(data) {
@@ -2775,7 +2859,7 @@ window.addEventListener('DOMContentLoaded', () => {
   // In-memory user store for login/auth simulation
   window.userStore = {
     admin: {
-      passwordHash: 'ca82e810597514a65263f5eedd4597236fd878a317f8fb25fff327bc38a34c4d', // demo mode only (SHA-256). Real login uses Supabase.
+      passwordHash: '20a0c62027d943878d6386c9bcec73066ea0820080891c29ff4cf3b97dfd0976', // demo mode only (SHA-256). Real login uses Supabase.
       fullName: 'Admin User',
       email: 'admin@scalefinance.com',
       role: 'Super Admin',
